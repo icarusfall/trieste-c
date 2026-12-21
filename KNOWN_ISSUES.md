@@ -1,0 +1,8 @@
+# Round one limitations
+
+* This is a short playable first version. A player following the map efficiently may finish well under 20 minutes. No timed human playtest establishes the requested 20–30 minutes.
+* The three named historical figures are offstage. The playable cast and visible performers are original fictional characters. The architecture repeats and the map is invented. Reference research covers the Adriatic region rather than the actual street plan.
+* NPCs pace short loops. Gossip follows one scripted chain and changes dialogue. Language learning is a small phrasebook with scripted mistakes. The wind and loose machine use simplified motion and collisions. Hats lift but remain attached. Holding brace throughout is an effective shortcut.
+* Synthesized speech cues have no intelligible voice acting. The short waltz repeats. Some props and characters can overlap. The fixed camera cuts away foreground geometry, occasionally exposing building interiors. The keyboard layout targets desktop English typing.
+* The browser tests use accelerated simulation time, direct keyboard handler calls and button clicks. They do not substitute for an unaided human playthrough. The hardware test uses a short opening scene at 1920 × 1080, not a guarantee for the busiest frame. Chromium WebGL2 averaged 144.1 fps with ANGLE (NVIDIA, NVIDIA GeForce RTX 2080 Super with Max-Q Design (0x00001ED3) Direct3D11 vs_5_0 ps_5_0, D3D11). Local Chromium with 50 Mbps emulation and 40 ms latency reached the navigation HUD with movement input and a 250 ms buffer in 1.59 seconds. Production latency can differ.
+

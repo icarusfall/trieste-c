@@ -1,0 +1,9 @@
+# Round one
+
+* Serve ES modules directly from dist. Three.js r160 is vendored locally under MIT. There is no bundler or external asset request. The rest of the visuals, movement, dialogue and Web Audio score are generated locally by the game.
+* A fictional February 1912. The café follows the brief’s chronology. Joyce owns the disputed machine. He, Svevo and Burton feature through text and references only. No user-supplied animation sources were available for the public figures. Nico, Berto and Lady Finch are original staged roles. Mila, a young refugee, gets the last editorial decision.
+* One compact, fictional district with a fixed north-up camera and map. A white dot marks Mila and amber marks the current objective. Walking into a sheet collects it. Hold brace through gusts. Talk also lifts a dropped machine.
+* Branch at the pawnshop into paid deliveries or a disputed property investigation. Either route can reach either ending. Gossip travels on a timer. Language errors cost journeys instead of ending the game.
+* The journal holds a manual slot separate from the rolling autosave. Both are local to the browser and origin. Escape always opens the journal. Remapping supports single keys. Dialogue is always printed, optional captions cover street events.
+* Serve dist over HTTP, e.g. python -m http.server 8147 --directory dist. Run node test.cjs with Playwright resolvable via NODE_PATH for the accelerated regression test. The test server injects driver.js in memory only. It walks the collision grid through the same movement update, presses interaction keys, clicks dialogue choices and types the deposition. The fast test skips intermediate draws.
+Run node rendered.cjs to draw every simulation step on Windows Chromium with hardware acceleration, or node perf.cjs to sample the opening scene. Run one test at a time.
