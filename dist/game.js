@@ -224,9 +224,9 @@ function modal(who, title, line, options) {
   $('#title').hidden = true
   dlg.className = cast.includes(who) ? 'stage' : who.includes('Fin') ? 'fin' : ''
   dlg.dataset.actor = cast.indexOf(who)
-  const engraved = [1,2,3].includes(Number(dlg.dataset.actor))
-  if (engraved) dlg.className = 'engraving'
-  if (cast.includes(who) && !engraved)
+  const engraved = [1, 2, 3].includes(Number(dlg.dataset.actor))
+
+  if (cast.includes(who))
     for (let j = 0; j < 7; j++)
       setTimeout(
         () =>
@@ -606,50 +606,56 @@ function frame(now) {
   const speaker = dlg.open && dlg.className === 'stage' ? Number(dlg.dataset.actor) : -1,
     rt = now * 0.001
   waterfront.material.uniforms.clock.value = t
-  people.forEach(({ root, g, hat, head, arms, legs, scarf, p: v, x, z, eyes, extras, mouth }, i) => {
-    root.visible = (speaker < 0 || speaker === i) && (!i || p.distanceTo(v) < 40)
-    if (!g) return
-    const close = i === speaker
-    let a = t * (0.65 + i * 0.115) + i,
-      walk = i ? Math.cos(a * 0.53) : walking ? 1 : 0
-    if (i) {
-      v.x = x + Math.sin(a * 0.53) * 2 + gust * 0.58
-      v.z = z + Math.cos(a * 0.53) * 0.74
-      g.rotation.y = close ? 0.44 : p.distanceTo(v) < 4 ? Math.atan2(p.x - v.x, p.z - v.z) : walk * 1.45
-    }
-    if (close) {
-      a = rt * 1.7 + i
-      walk = 0
-    }
-    for (let eye of eyes) eye.scale.y = 1 - 0.97 * Math.pow(Math.max(0, Math.sin(rt * 1.85 + i)), 165)
-    mouth.scale.y = close ? 0.028 + 0.043 * Math.abs(Math.sin(rt * 16) * Math.sin(rt * 3)) : 0.021
-    head.rotation.y = close ? 0.128 * Math.sin(rt * 2) : 0.065 * Math.sin(a * 2)
-    head.rotation.x = close ? 0.069 * Math.sin(rt * 4 + i) : 0
-    for (let j = 0; j < extras.length; j++)
-      extras[j].rotation.z = 0.27 * Math.sin(t * 9 - j * 0.87) - 0.036
-    g.rotation.z = (i ? 0.045 * Math.sin(a) : 0) + force * 0.048
-    g.position.y = Math.abs(Math.sin(i ? a * 4 : stride)) * Math.abs(walk) * (0.045 + i * 0.008)
-    head.rotation.z = 0.09 * Math.sin(a * 2)
-    hat.position.x = gust * 0.13
-    hat.position.y = 0.31 + gust * (i % 3) * 0.13
-    hat.rotation.z = -gust * 0.22
-    scarf.rotation.z = 0.17 * Math.sin(t * 9)
-    scarf.rotation.y = -g.rotation.y + 0.28
-    legs.forEach((l, j) => {
-      l.rotation.x = (j ? 1 : -1) * walk * 0.55 * Math.sin(i ? a * 4 : stride)
-      arms[j].rotation.z = close
-        ? (j ? 1 : -1) * (0.31 + 0.29 * Math.sin(a * 2 + j))
-        : i === 3 && j === 0
-          ? -0.53
-          : 0
-      arms[j].rotation.x =
-        close && j === 1
-          ? -0.72 - 0.58 * Math.sin(a * 3)
-          : !i && heavy
-            ? -1.17
-            : -l.rotation.x + (i ? 0.24 * Math.sin(a * 3 + j) : 0)
-    })
-  })
+  people.forEach(
+    ({ root, g, hat, head, arms, legs, scarf, p: v, x, z, eyes, extras, mouth, act }, i) => {
+      root.visible = (speaker < 0 || speaker === i) && (!i || p.distanceTo(v) < 40)
+      if (act) return act(dt, rt, gust, p, i === speaker)
+      const close = i === speaker
+      let a = t * (0.65 + i * 0.115) + i,
+        walk = i ? Math.cos(a * 0.53) : walking ? 1 : 0
+      if (i) {
+        v.x = x + Math.sin(a * 0.53) * 2 + gust * 0.58
+        v.z = z + Math.cos(a * 0.53) * 0.74
+        g.rotation.y = close
+          ? 0.44
+          : p.distanceTo(v) < 4
+            ? Math.atan2(p.x - v.x, p.z - v.z)
+            : walk * 1.45
+      }
+      if (close) {
+        a = rt * 1.7 + i
+        walk = 0
+      }
+      for (let eye of eyes) eye.scale.y = 1 - 0.97 * Math.pow(Math.max(0, Math.sin(rt * 1.85 + i)), 165)
+      mouth.scale.y = close ? 0.028 + 0.043 * Math.abs(Math.sin(rt * 16) * Math.sin(rt * 3)) : 0.021
+      head.rotation.y = close ? 0.128 * Math.sin(rt * 2) : 0.065 * Math.sin(a * 2)
+      head.rotation.x = close ? 0.069 * Math.sin(rt * 4 + i) : 0
+      for (let j = 0; j < extras.length; j++)
+        extras[j].rotation.z = 0.27 * Math.sin(t * 9 - j * 0.87) - 0.036
+      g.rotation.z = (i ? 0.045 * Math.sin(a) : 0) + force * 0.048
+      g.position.y = Math.abs(Math.sin(i ? a * 4 : stride)) * Math.abs(walk) * (0.045 + i * 0.008)
+      head.rotation.z = 0.09 * Math.sin(a * 2)
+      hat.position.x = gust * 0.13
+      hat.position.y = 0.31 + gust * (i % 3) * 0.13
+      hat.rotation.z = -gust * 0.22
+      scarf.rotation.z = 0.17 * Math.sin(t * 9)
+      scarf.rotation.y = -g.rotation.y + 0.28
+      legs.forEach((l, j) => {
+        l.rotation.x = (j ? 1 : -1) * walk * 0.55 * Math.sin(i ? a * 4 : stride)
+        arms[j].rotation.z = close
+          ? (j ? 1 : -1) * (0.31 + 0.29 * Math.sin(a * 2 + j))
+          : i === 3 && j === 0
+            ? -0.53
+            : 0
+        arms[j].rotation.x =
+          close && j === 1
+            ? -0.72 - 0.58 * Math.sin(a * 3)
+            : !i && heavy
+              ? -1.17
+              : -l.rotation.x + (i ? 0.24 * Math.sin(a * 3 + j) : 0)
+      })
+    },
+  )
   machine.visible = !!state.heavy && speaker < 0
   if (state.drop) {
     let v = new T.Vector3(state.drop[0], 0.18, state.drop[1])
@@ -686,9 +692,9 @@ function frame(now) {
   }
   if (speaker > 0) {
     const v = people[speaker].p,
-      dist = Math.max(3.84, 4.75 / cam.aspect)
+      dist = Math.max(speaker === 1 ? 4.21 : 3.84, 4.75 / cam.aspect)
     cam.position.set(v.x + 0.16, 1.69, v.z + dist)
-    cam.lookAt(v.x + 0.16, 1.45, v.z)
+    cam.lookAt(v.x + 0.16, speaker === 1 ? 1.61 : 1.45, v.z)
     cam.setViewOffset(innerWidth, innerHeight, innerWidth * 0.238, 0, innerWidth, innerHeight)
   } else {
     if (cam.view?.enabled) cam.clearViewOffset()

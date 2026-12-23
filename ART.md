@@ -24,3 +24,11 @@ Act III begins with a different value structure. The street loses its cream fill
 The three historical speakers have still, hand-coded vector plates with a common ochre disc and fine diagonal hatching. Joyce’s hat and wire rims cut across a green ground. Svevo has a dark beard, a red tie and a brick-coloured surround. Burton’s profile, pendant and violet background distinguish the voice in the margin. A coffee cup, ledgers and an open volume mark the encounters on the street.
 
 [James Joyce](screenshots/Joyce.jpg) · [Italo Svevo](screenshots/Svevo.jpg) · [Isabel Burton](screenshots/Burton.jpg)
+
+## Fourth pass — street performances
+
+The new user-provided portraits inform the characters in the 3D street scenes. The earlier illustrated plates survive as small prints inside the dialogue cards. This lets the audience see the character gesture in close-up without losing the look of the printed edition.
+
+* [Joyce](screenshots/Joyce.jpg) has the longest stride, a narrow teal coat with divided tails, a straw-coloured hat and a scarlet bow. His spectacles and pen move with his head and wrist. The brim catches the wind when he [paces outside San Marco](screenshots/Joyce-street.jpg).
+* [Svevo](screenshots/Svevo.jpg) wears a cinnamon jacket over a wine waistcoat. His wide moustache, striped derby, short stride and shifting shoulders give him a different outline even at a distance. His free hand gestures across the chain of his pocket watch [outside the telegraph office](screenshots/Svevo-street.jpg).
+* [Burton](screenshots/Burton.jpg) reads as she [walks beside the travel office](screenshots/Burton-street.jpg). The gathered sleeves, lace cap and divided veil borrow their shapes from the reading portrait. The open book sits above a violet bell skirt trimmed with turquoise. Short steps, a quiet upper body and a light ripple in the veil suit the story’s apparition.

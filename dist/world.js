@@ -646,40 +646,544 @@ export function stageSet(p, portrait) {
     b.visible = portrait || dz <= 5.45 || Math.abs(b.position.x - p.x) > 10.6
   }
 }
-// Locations for conversations presented as illustrated pages.
-function readingSpot(i,x,z) {
-  const root=group(scene,x,0,z)
+// The three writers are modelled from the user's portrait studies.
+// Cross-sections run bottom to top; depth controls the tailoring of the profile.
+function turned(parent, color, points, depth = 1) {
+  const geom = new T.LatheGeometry(
+    points.map(([r, h]) => new T.Vector2(r, h)),
+    36,
+  )
+  return shape(parent, color, 0, 0, 0, 1, 1, depth, geom)
+}
+function trimLine(parent, color, points, radius) {
+  const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
+  return shape(parent, color, 0, 0, 0, 1, 1, 1, new T.TubeGeometry(path, 18, radius, 7, false))
+}
+function ring(parent, color, x, y, z, r, w) {
+  return shape(parent, color, x, y, z, 1, 1, 1, new T.TorusGeometry(r, w, 8, 32))
+}
+function writer(i, x, z) {
+  const joy = i === 1,
+    sve = i === 2,
+    isa = i === 3
+  const coat = joy ? 0x116270 : sve ? 0xa24524 : 0x592d7b
+  const piping = joy ? 0x10394a : sve ? 0x532033 : 0x2a194d
+  const accent = joy ? 0xd43129 : sve ? 0xf7ad39 : 0x179e9a
+  const skin = joy ? 0xf2af79 : sve ? 0xcf7952 : 0xf3b78c
+  const hair = joy ? 0x39232a : sve ? 0x281c25 : 0x72332c
+  const lace = 0xffefc8,
+    shoe = 0x291c2a
+  const root = group(scene, x, 0, z),
+    g = group(root)
+  root.userData.writer = i
   contact(root)
-  cyl(root,ink,0,.12,0,.48,.13,.48)
-  cyl(root,wood,0,.62,0,.115,1.04,.115)
-  cyl(root,gold,0,1.03,0,.2,.08,.2)
-  cyl(root,wood,0,1.13,0,.78,.14,.78)
-  cyl(root,cream,0,1.21,0,.76,.035,.76)
-  if(i===1){
-    cyl(root,wood,-.25,1.26,0,.25,.036,.25)
-    cyl(root,cream,-.25,1.38,0,.15,.23,.15)
-    cyl(root,0x3e1b12,-.25,1.5,0,.132,.02,.132)
-    shape(root,cream,.29,1.256,.08,.41,.03,.59).rotation.y=-.24
-    rod(root,ink,[.14,1.31,0],[.52,1.31,.3],.024)
-  }else{
-    for(let j=0;j<3;j++){
-      let book=group(root,0,1.32+j*.19,0)
-      book.rotation.y=j%2?.18:-.2
-      shape(book,i===2?0x315953:0x58243a,0,0,0,.93,.18,.64)
-      shape(book,cream,0,0,.02,.86,.106,.68)
-    }
-    if(i===3)for(let a of [-1,1]){
-      const leaf=group(root,a*.235,1.87,0)
-      leaf.rotation.z=a*.24
-      shape(leaf,cream,0,0,0,.48,.07,.68)
-      for(let j=-2;j<=2;j++)shape(leaf,ink,0,.04,j*.1,.33,.012,.012)
+  const hip = joy ? 0.88 : sve ? 0.64 : 0.69,
+    shoulder = joy ? 1.56 : sve ? 1.34 : 1.42
+  const width = joy ? 0.315 : sve ? 0.485 : 0.395
+  const body = group(g, 0, hip, 0),
+    h = shoulder - hip
+  const part = (c, a, b, d, e, f, k) => oval(body, c, a, b, d, e, f, k)
+  const limbs = [],
+    eyes = [],
+    brows = [],
+    loose = []
+  const head = group(body, 0, h + (joy ? 0.56 : 0.52), 0.025)
+  const hat = group(head, 0, 0.32, 0)
+  // The eyes are articulated as units so the glint stays inside a blink.
+  head.scale.set(...(joy ? [0.94, 1.115, 1] : sve ? [1.17, 1.015, 1.06] : [1, 1, 1]))
+  // Shape the jaw as part of the face so there is no seam across the cheeks.
+  const face = turned(
+    head,
+    skin,
+    [
+      [0, -0.492],
+      [0.13, -0.465],
+      [0.23, -0.404],
+      [joy ? 0.29 : 0.314, -0.327],
+      [joy ? 0.342 : 0.361, -0.244],
+      [0.392, -0.127],
+      [0.409, 0],
+      [0.402, 0.118],
+      [0.369, 0.226],
+      [0.279, 0.357],
+      [0.169, 0.429],
+      [0, 0.462],
+    ],
+    0.94,
+  )
+  const vertices = face.geometry.attributes.position
+  for (let j = 0; j < vertices.count; j++) {
+    const forward = Math.max(0, -vertices.getY(j) - 0.08)
+    vertices.setZ(j, vertices.getZ(j) + forward * (joy ? 0.285 : 0.2))
+  }
+  face.geometry.computeVertexNormals()
+  oval(head, hair, 0, 0.082, -0.118, 0.43, 0.404, 0.338)
+  for (let a of [-1, 1]) {
+    oval(head, skin, 0.4 * a, -0.008, -0.017, 0.085, 0.122, 0.076)
+    oval(head, 0xc96551, 0.427 * a, -0.024, 0.031, 0.043, 0.073, 0.034)
+    oval(head, 0xd66850, 0.248 * a, -0.112, 0.277, 0.083, 0.047, 0.033)
+    let eye = group(head, 0.154 * a, 0.016, 0.346)
+    eyes.push(eye)
+    oval(eye, lace, 0, 0, 0, 0.108, 0.122, 0.052)
+    oval(eye, joy ? 0x254d54 : isa ? 0x29656c : 0x643525, -a * 0.012, -0.004, 0.044, 0.064, 0.083, 0.032)
+    oval(eye, ink, -a * 0.012, -0.008, 0.065, 0.043, 0.064, 0.017)
+    oval(eye, 0xffffef, -0.026, 0.028, 0.082, 0.02, 0.021, 0.008)
+    let brow = oval(head, hair, a * 0.16, 0.163, 0.349, 0.122, sve ? 0.043 : 0.028, 0.024)
+    brows.push(brow)
+    if (isa) {
+      trimLine(
+        eye,
+        hair,
+        [
+          [a * 0.147, 0.087, 0],
+          [a * 0.082, 0.089, 0.02],
+          [0, 0.122, 0.02],
+          [-a * 0.063, 0.097, 0.016],
+        ],
+        0.013,
+      )
+      oval(head, gold, a * 0.407, -0.135, 0.029, 0.038, 0.05, 0.042)
+      oval(head, accent, a * 0.408, -0.201, 0.034, 0.043, 0.061, 0.042)
     }
   }
-  sign(root,['','J. JOYCE','I. SVEVO','I. BURTON'][i],0,.905,.72,1.56,.36)
-  return {root,p:root.position,x,z}
+  oval(
+    head,
+    skin,
+    0,
+    -0.041,
+    0.388,
+    joy ? 0.068 : 0.088,
+    joy ? 0.162 : 0.108,
+    joy ? 0.129 : 0.102,
+  ).rotation.x = -0.32
+  oval(head, joy ? 0xe4986c : skin, 0, -0.106, 0.443, 0.09, 0.056, joy ? 0.109 : 0.066)
+  const mouth = oval(head, isa ? 0xa22137 : 0x602327, 0, -0.255, 0.361, 0.085, 0.026, 0.026)
+  if (!isa)
+    for (let a of [-1, 1]) {
+      oval(
+        head,
+        hair,
+        0.115 * a,
+        -0.179,
+        0.405,
+        sve ? 0.17 : 0.134,
+        sve ? 0.073 : 0.04,
+        0.054,
+      ).rotation.z = -a * (sve ? 0.25 : 0.18)
+      if (sve) oval(head, hair, 0.218 * a, -0.207, 0.377, 0.078, 0.036, 0.048).rotation.z = -a * 0.64
+    }
+  if (joy) {
+    for (let a of [-1, 1]) {
+      ring(head, ink, 0.166 * a, 0.018, 0.428, 0.152, 0.019)
+      ring(head, 0xffce61, 0.166 * a, 0.018, 0.442, 0.152, 0.008)
+      rod(head, ink, [0.318 * a, 0.023, 0.426], [0.421 * a, 0.077, 0.003], 0.013)
+      oval(head, hair, 0.365 * a, 0.131, 0.025, 0.054, 0.164, 0.129)
+    }
+    trimLine(
+      head,
+      gold,
+      [
+        [-0.033, 0.06, 0.44],
+        [0, 0.08, 0.464],
+        [0.033, 0.06, 0.44],
+      ],
+      0.013,
+    )
+    turned(
+      hat,
+      0xe5a344,
+      [
+        [0, -0.04],
+        [0.34, -0.028],
+        [0.58, 0.01],
+        [0.628, 0.055],
+        [0.629, 0.085],
+        [0.415, 0.058],
+        [0.405, 0.301],
+        [0.358, 0.385],
+        [0.22, 0.365],
+        [0, 0.34],
+      ],
+      0.94,
+    )
+    cyl(hat, 0x962434, 0, 0.131, 0, 0.418, 0.119, 0.395)
+    cyl(hat, piping, 0, 0.074, 0, 0.427, 0.022, 0.408)
+    shape(hat, red, -0.29, 0.132, 0.31, 0.166, 0.106, 0.047).rotation.y = -0.71
+    // Long split teal tails with a vermilion lining.
+    for (let a of [-1, 1]) {
+      let tail = group(body, a * 0.149, 0.24, -0.152)
+      loose.push(tail)
+      oval(tail, coat, 0, -0.251, 0, 0.194, 0.423, 0.119)
+      oval(tail, red, 0, -0.354, 0.042, 0.159, 0.297, 0.091)
+    }
+  } else if (sve) {
+    // High forehead, dark hair at the temples, short rounded derby.
+    for (let a of [-1, 1]) {
+      oval(head, hair, a * 0.362, 0.16, 0.013, 0.074, 0.181, 0.126).rotation.z = a * 0.35
+      for (let k = 0; k < 3; k++)
+        oval(
+          head,
+          0x664240,
+          a * (0.4 - 0.015 * k),
+          0.083 + k * 0.032,
+          0.105,
+          0.021,
+          0.05,
+          0.033,
+        ).rotation.z = -a * 0.47
+    }
+    turned(
+      hat,
+      0x30233a,
+      [
+        [0, 0],
+        [0.45, 0],
+        [0.55, 0.05],
+        [0.56, 0.108],
+        [0.481, 0.075],
+        [0.395, 0.077],
+        [0.38, 0.228],
+        [0.33, 0.32],
+        [0.238, 0.38],
+        [0, 0.415],
+      ],
+      0.92,
+    )
+    cyl(hat, 0xe58432, 0, 0.119, 0, 0.4, 0.084, 0.373)
+    cyl(hat, cream, 0, 0.16, 0, 0.397, 0.015, 0.368)
+  } else {
+    // A pinned lace mantilla and full sleeves frame Burton's reading pose.
+    for (let a of [-1, 1]) {
+      oval(head, hair, a * 0.207, 0.306, 0.18, 0.255, 0.162, 0.205).rotation.z = -a * 0.57
+      for (let k = 0; k < 4; k++)
+        oval(head, hair, a * 0.37, 0.18 - 0.095 * k, 0.093 - 0.045 * k, 0.092, 0.14, 0.102)
+    }
+    oval(head, hair, 0, 0.128, -0.439, 0.337, 0.318, 0.239)
+    oval(hat, lace, 0, 0.099, -0.133, 0.486, 0.151, 0.435)
+    for (let j = -6; j <= 6; j++) {
+      let a = j * 0.195
+      oval(
+        hat,
+        lace,
+        0.452 * Math.sin(a),
+        0.165 - 0.226 * (1 - Math.cos(a)),
+        0.342 * Math.cos(a) - 0.038,
+        0.084,
+        0.071,
+        0.078,
+      )
+    }
+    for (let a of [-1, 1]) {
+      const veil = group(hat, 0.25 * a, 0.097, -0.235)
+      loose.push(veil)
+      oval(veil, 0xf9cc9d, 0.083 * a, -0.305, -0.129, 0.212, 0.487, 0.135)
+      for (let j = -1; j <= 1; j++)
+        oval(veil, lace, 0.083 * a + j * 0.103, -0.56, -0.104, 0.084, 0.237, 0.105)
+    }
+    for (let j = 0; j < 6; j++)
+      oval(
+        hat,
+        0xda4252,
+        0.37 + 0.091 * Math.cos(j * 1.047),
+        0.005 + 0.09 * Math.sin(j * 1.047),
+        0.232,
+        0.067,
+        0.067,
+        0.056,
+      )
+    oval(hat, gold, 0.37, 0.005, 0.292, 0.052, 0.053, 0.034)
+  }
+  // Jacket, waistcoat, shirt points and silk ties.
+  if (!isa) {
+    let radius = joy ? 0.343 : 0.536,
+      depth = joy ? 0.81 : 0.75
+    turned(
+      body,
+      coat,
+      [
+        [0, -0.149],
+        [radius, -0.118],
+        [radius, 0.03],
+        [radius * 0.96, 0.32],
+        [width, h - 0.03],
+        [0.246, h + 0.102],
+        [0, h + 0.11],
+      ],
+      depth,
+    )
+    part(sve ? 0x68243a : 0xeba942, 0, h * 0.49, sve ? 0.35 : 0.23, width * 0.48, 0.39, 0.072)
+    part(lace, 0, h - 0.077, sve ? 0.344 : 0.252, 0.183, 0.22, 0.062)
+    for (let a of [-1, 1]) {
+      part(piping, a * width * 0.57, h - 0.171, sve ? 0.327 : 0.214, 0.098, 0.304, 0.069).rotation.z =
+        -a * (sve ? 0.59 : 0.44)
+      part(cream, a * 0.119, h + 0.036, sve ? 0.36 : 0.26, 0.098, 0.102, 0.05).rotation.z = a * 0.42
+      part(
+        joy ? red : 0x163d4b,
+        a * 0.096,
+        h + 0.007,
+        sve ? 0.443 : 0.355,
+        0.111,
+        0.078,
+        0.049,
+      ).rotation.z = -a * 0.23
+    }
+    part(joy ? 0xac1b29 : 0x26747b, 0, h + 0.008, sve ? 0.461 : 0.389, 0.065, 0.066, 0.048)
+    for (let j = 0; j < 3; j++)
+      part(gold, 0, 0.085 + j * 0.128, sve ? 0.424 : 0.303, 0.031, 0.032, 0.021)
+    if (sve) {
+      trimLine(
+        body,
+        gold,
+        [
+          [0, 0.321, 0.429],
+          [0.182, 0.161, 0.41],
+          [0.33, 0.16, 0.33],
+          [0.471, 0.293, 0.152],
+        ],
+        0.014,
+      )
+      part(lace, -0.369, 0.5, 0.286, 0.082, 0.087, 0.033).rotation.z = 0.8
+      part(gold, 0.33, 0.177, 0.324, 0.091, 0.098, 0.037)
+      part(cream, 0.33, 0.177, 0.36, 0.069, 0.074, 0.013)
+      rod(body, ink, [0.33, 0.18, 0.376], [0.347, 0.224, 0.376], 0.009)
+      rod(body, ink, [0.33, 0.18, 0.376], [0.295, 0.17, 0.376], 0.008)
+    }
+  } else {
+    turned(
+      body,
+      coat,
+      [
+        [0, -0.46],
+        [0.661, -0.46],
+        [0.65, -0.36],
+        [0.585, -0.152],
+        [0.425, 0.152],
+        [0.334, 0.284],
+        [0.406, 0.554],
+        [0.361, h],
+        [0.184, h + 0.098],
+        [0, h + 0.102],
+      ],
+      0.83,
+    )
+    cyl(body, accent, 0, 0.284, 0, 0.371, 0.115, 0.313)
+    turned(
+      body,
+      accent,
+      [
+        [0.648, -0.463],
+        [0.671, -0.462],
+        [0.664, -0.389],
+        [0.636, -0.389],
+      ],
+      0.83,
+    )
+    turned(
+      body,
+      gold,
+      [
+        [0.627, -0.346],
+        [0.66, -0.346],
+        [0.654, -0.316],
+        [0.623, -0.316],
+      ],
+      0.83,
+    )
+    part(piping, 0, -0.02, -0.315, 0.478, 0.419, 0.32)
+    for (let j = -5; j <= 5; j++) {
+      let a = j * 0.255
+      part(
+        lace,
+        0.313 * Math.sin(a),
+        h + 0.071 - 0.09 * Math.cos(a),
+        0.312 * Math.cos(a),
+        0.067,
+        0.09,
+        0.077,
+      )
+      part(
+        gold,
+        0.31 * Math.sin(a),
+        h - 0.018 - 0.159 * Math.cos(a),
+        0.334 * Math.cos(a),
+        0.029,
+        0.029,
+        0.029,
+      )
+    }
+    part(gold, 0, h - 0.162, 0.354, 0.085, 0.101, 0.038)
+    part(accent, 0, h - 0.163, 0.387, 0.062, 0.08, 0.025)
+  }
+  cyl(body, lace, 0, h + 0.076, 0, 0.245, 0.129, 0.248)
+  // Articulated elbows and knees. The props are parented to the wrist.
+  for (let a of [-1, 1]) {
+    let thigh = group(g, a * (sve ? 0.19 : 0.143), hip, 0),
+      L = (hip - 0.105) / 2
+    let shin = group(thigh, 0, -L, 0)
+    for (let m of [thigh, shin])
+      oval(m, piping, 0, -L * 0.48, 0, sve ? 0.143 : 0.108, L * 0.68, sve ? 0.145 : 0.121)
+    let foot = group(shin, 0, -L, 0)
+    oval(foot, shoe, 0, 0, 0.073, 0.131, 0.108, 0.222)
+    oval(foot, 0x1a1722, 0, -0.058, 0.081, 0.139, 0.046, 0.227)
+    const upper = group(body, width * a, h - 0.041, 0),
+      fore = group(upper, 0, -0.335, 0),
+      hand = group(fore, 0, -0.322, 0)
+    oval(upper, coat, 0, -0.144, 0, isa ? 0.184 : 0.126, isa ? 0.256 : 0.227, isa ? 0.195 : 0.144)
+    oval(fore, coat, 0, -0.138, 0, 0.112, 0.218, 0.119)
+    cyl(fore, isa ? accent : piping, 0, -0.206, 0, 0.117, 0.098, 0.12)
+    cyl(fore, gold, 0, -0.169, 0, 0.119, 0.023, 0.122)
+    cyl(fore, lace, 0, -0.263, 0, 0.107, 0.064, 0.11)
+    oval(hand, skin, 0, -0.018, 0, 0.093, 0.119, 0.102)
+    oval(hand, skin, -a * 0.073, -0.01, 0.056, 0.052, 0.069, 0.054)
+    limbs.push({ a, thigh, shin, foot, upper, fore, hand })
+  }
+  const prop = group(body)
+  if (joy) {
+    const pen = group(limbs[1].hand, 0, 0, 0.042)
+    rod(pen, ink, [0, -0.207, -0.08], [0, 0.296, 0.138], 0.024)
+    oval(pen, gold, 0, 0.303, 0.141, 0.029, 0.072, 0.03).rotation.x = 0.43
+    const pad = group(limbs[0].hand, 0, -0.065, 0.061)
+    shape(pad, 0x91313a, 0, 0, 0, 0.298, 0.382, 0.083)
+    shape(pad, cream, 0, 0, 0.039, 0.25, 0.331, 0.02)
+    shape(pad, gold, 0, 0, 0.056, 0.061, 0.38, 0.014)
+  } else if (sve) {
+    const folio = group(limbs[0].hand, 0, -0.166, 0)
+    shape(folio, 0x46212c, 0, 0, 0, 0.196, 0.359, 0.551)
+    for (let a of [-1, 1]) shape(folio, 0xc36d2c, 0, 0, 0.152 * a, 0.217, 0.383, 0.046)
+    shape(folio, gold, 0, 0.038, 0.28, 0.142, 0.089, 0.023)
+  } else {
+    prop.position.set(0, h - 0.302, 0.559)
+    for (let a of [-1, 1]) {
+      let leaf = group(prop)
+      leaf.rotation.z = a * 0.29
+      shape(leaf, 0x116663, a * 0.205, 0, 0, 0.422, 0.05, 0.482)
+      shape(leaf, gold, a * 0.2, 0.031, 0, 0.396, 0.022, 0.441)
+      shape(leaf, lace, a * 0.2, 0.06, 0, 0.39, 0.052, 0.44)
+      for (let j = -2; j <= 2; j++)
+        shape(leaf, 0x654132, a * 0.201, 0.09, j * 0.064, 0.285, 0.009, 0.014)
+      shape(leaf, gold, a * 0.202, -0.03, 0.015, 0.262, 0.009, 0.044)
+    }
+    shape(prop, red, 0.024, -0.053, 0.239, 0.044, 0.224, 0.025)
+  }
+  const line = new T.MeshBasicMaterial({ color: 0x261829, side: T.BackSide }),
+    edges = []
+  g.traverse((m) => {
+    if (m.isMesh && m.geometry === ball && m.scale.length() > 0.343) edges.push(m)
+  })
+  for (const m of edges) {
+    const edge = new T.Mesh(ball, line)
+    edge.scale.set(1 + 0.008 / m.scale.x, 1 + 0.008 / m.scale.y, 1 + 0.008 / m.scale.z)
+    m.add(edge)
+  }
+  const rig = { root, g, head, body, hat, eyes, mouth, brows, limbs, loose, prop, hip, shoulder }
+  return { root, g, p: root.position, x, z, act: promenade(i, rig, x, z) }
 }
+
+// Arc length drives the feet. A brief stop at each end gives every writer time
+// for a signature gesture, and the local clock pauses while Mila is talking.
+function promenade(i, rig, x, z) {
+  const { root, g, head, body, hat, eyes, mouth, brows, limbs, loose, prop } = rig
+  const joy = i === 1,
+    sve = i === 2,
+    isa = i === 3
+  const period = joy ? 12 : sve ? 16 : 14,
+    span = joy ? 2.51 : sve ? 2.85 : 2.32
+  const tau = Math.PI * 2
+  let time = joy ? 0.32 : i,
+    phase = 0,
+    yaw = 0,
+    speed = 0
+  const clamp = (v) => Math.max(0, Math.min(1, v))
+  const smooth = (v) => clamp(v) ** 2 * (3 - 2 * clamp(v))
+  function path(s) {
+    const u = (s / period) % 1,
+      v = (u * 2) % 1
+    const k = smooth((v - 0.18) / 0.82)
+    const sign = u < 0.5 ? 1 : -1
+    return { dx: span * (2 * k - 1) * sign, dz: 0.65 + 0.68 * Math.sin(k * Math.PI) * sign, turn: sign }
+  }
+  const start = path(time)
+  root.position.set(x + start.dx, 0, z + start.dz)
+  return function act(dt, now, gust, p, close) {
+    const near = clamp((4.8 - root.position.distanceTo(p)) / 1.7)
+    const before = path(time)
+    time += dt * (1 - near)
+    const { dx, dz, turn } = path(time)
+    const dxdt = dx - before.dx,
+      dzdt = dz - before.dz,
+      distance = Math.hypot(dxdt, dzdt)
+    phase += distance * (joy ? 4.55 : sve ? 5.15 : 6.34)
+    if (dt > 0) speed += (clamp((distance / dt) * 1.04) - speed) * (1 - Math.exp(-dt * 12))
+    root.position.set(x + dx + gust * (sve ? 0.093 : 0.21), 0, z + dz)
+    let facing = distance > 0.00001 ? Math.atan2(dxdt, dzdt) : 0.29 * turn
+    if (near > 0.49) facing = Math.atan2(p.x - root.position.x, p.z - root.position.z)
+    let d = facing - yaw
+    yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-9 * dt))
+    g.rotation.y = close ? 0.265 : yaw
+    const clock = close ? now : time,
+      walk = close ? 0 : speed,
+      beat = Math.sin(phase) * walk
+    const talk = close ? 1 : 0,
+      pose = close ? 0.7 + 0.3 * Math.sin(now * 2.1) : (1 - walk) * (0.5 + 0.5 * Math.sin(clock * 3))
+    const sway = walk * Math.cos(phase)
+    g.position.y = walk * (joy ? 0.071 : sve ? 0.042 : 0.014) * Math.abs(Math.sin(phase))
+    body.rotation.x = (joy ? 0.035 : sve ? -0.062 : 0.018) + Math.sin(clock * 2) * 0.02
+    body.rotation.z = (joy ? -0.058 : sve ? 0.01 : 0.034) + (sve ? 0.119 : 0.048) * sway + 0.044 * gust
+    body.rotation.y = beat * (isa ? 0.05 : 0.104)
+    head.rotation.z =
+      (joy ? -0.112 : 0.022) + (joy ? 0.135 : 0.058) * Math.sin(clock * (joy ? 2.61 : 1.72))
+    head.rotation.x =
+      (isa ? 0.32 * (1 - talk) : 0) + (sve ? 0.096 : 0.064) * Math.sin(clock * (close ? 4 : 2))
+    head.rotation.y = (isa ? 0.13 : 0.17) * Math.sin(clock * 1.89) + 0.09 * talk
+    for (const eye of eyes) eye.scale.y = 1 - 0.97 * Math.max(0, Math.cos(1.84 * now + i)) ** 156
+    for (let j = 0; j < 2; j++)
+      brows[j].rotation.z = (j ? 1 : -1) * ((sve ? -0.17 : 0.18) + 0.145 * pose)
+    brows[1].position.y = 0.16 + pose * 0.046
+    mouth.scale.y = close ? 0.036 + 0.037 * Math.abs(Math.sin(now * 14) * Math.cos(now * 2)) : 0.018
+    hat.position.y = (joy ? 0.281 : sve ? 0.33 : 0.323) + gust * (joy ? 0.092 : sve ? 0.026 : 0.009)
+    hat.rotation.z = (joy ? -0.15 : sve ? 0.096 : 0) - gust * (joy ? 0.177 : 0.07)
+    hat.rotation.x = joy ? 0.097 : sve ? 0.038 : 0
+    for (let j = 0; j < loose.length; j++) {
+      const m = loose[j]
+      m.rotation.x = (isa ? 0.28 : 0.32) + gust * 0.46 + 0.13 * Math.sin(time * 8 + j)
+      m.rotation.z = 0.16 * gust + 0.096 * Math.sin(time * 6 + j * 2)
+    }
+    prop.rotation.x = isa ? -0.58 + 0.045 * Math.sin(clock * 3) : 0
+    for (const { a, thigh, shin, foot, upper, fore, hand } of limbs) {
+      const flex = Math.max(0, -a * Math.cos(phase)) * walk
+      thigh.rotation.x = a * beat * (joy ? 0.41 : sve ? 0.35 : 0.28) - 0.29 * flex
+      shin.rotation.x = flex * (joy ? 0.67 : sve ? 0.49 : 0.52)
+      foot.rotation.x = -thigh.rotation.x - shin.rotation.x + 0.17 * flex
+      upper.rotation.z = a * (sve ? 0.157 : 0.094)
+      upper.rotation.x = -thigh.rotation.x * 0.8
+      fore.rotation.x = -0.21
+      if (joy && a > 0) {
+        upper.rotation.x = -0.38 - 0.53 * pose - 0.12 * beat
+        fore.rotation.x = -1.11 - 0.77 * pose
+        hand.rotation.x = -upper.rotation.x - fore.rotation.x + 0.27 * Math.sin(clock * 5)
+        hand.rotation.z = 0.14 + 0.34 * Math.sin(clock * 5.2)
+      } else if (joy) {
+        hand.rotation.x = -upper.rotation.x - fore.rotation.x - 0.14
+      } else if (sve && a > 0) {
+        upper.rotation.x = -0.21 - 0.29 * pose - 0.21 * beat
+        fore.rotation.x = -1.17 - 0.64 * pose
+        fore.rotation.z = -0.94 * pose
+      } else if (sve) {
+        upper.rotation.x = -0.21 * beat
+        fore.rotation.x = 0
+        hand.rotation.x = -upper.rotation.x
+      } else {
+        upper.rotation.x = -0.38
+        upper.rotation.z = 0.12 * a
+        fore.rotation.x = -1.32
+        fore.rotation.z = -0.52 * a
+      }
+    }
+  }
+}
+
 export function person(i, x, z) {
-  if(i>=1 && i<=3)return readingSpot(i,x,z)
+  if (i >= 1 && i <= 3) return writer(i, x, z)
   let root = group(scene, x, 0, z),
     g = group(root),
     coat = [0x1d7280, wood, 0x68557e, 0x89304b, 0x345044, ink, 0x305589, red, 0xcc7023][i],
@@ -769,15 +1273,7 @@ export function person(i, x, z) {
     shape(bag, 0x582a25, 0, 0, 0, 0.48, 0.389, 0.29)
     shape(bag, 0xa6532c, 0, 0.047, -0.143, 0.48, 0.25, 0.058)
     shape(bag, gold, 0, -0.02, -0.18, 0.104, 0.112, 0.036)
-  } else if (i === 1) {
-    for (let a of [-1, 1])
-      oval(g, red, a * 0.096, 1.371, 0.326, 0.109, 0.079, 0.049).rotation.z = -a * 0.25
-    const book = group(arms[1], 0, -0.64, 0.116)
-    shape(book, cream, 0, 0, 0, 0.4, 0.51, 0.094)
-    shape(book, 0x642239, 0, 0, 0.052, 0.436, 0.54, 0.043)
-    shape(book, gold, 0, 0.083, 0.085, 0.273, 0.059, 0.018)
-    cyl(hat, 0x942633, 0, 0.157, 0, 0.367, 0.099, 0.367)
-  } else if (i === 2 || i === 4) {
+  } else if (i === 4) {
     for (let a of [-1, 1]) {
       let rim = new T.Mesh(
         new T.TorusGeometry(0.128, 0.014, 6, 24),
@@ -810,14 +1306,6 @@ export function person(i, x, z) {
           0.237,
           0.116,
         )
-    if (i === 2) shape(arms[0], 0x6d2d29, 0, -0.6, 0.1, 0.57, 0.44, 0.2)
-  } else if (i === 3) {
-    let parasol = group(g, -0.58, 0.79, -0.06)
-    parasol.rotation.z = 0.31
-    cyl(parasol, ink, 0, 0.67, 0, 0.036, 1.78, 0.036)
-    shape(parasol, 0x963344, 0, 1.48, 0, 1.27, 0.1, 1.27).rotation.y = 0.63
-    oval(parasol, 0xac4459, 0, 1.5, 0, 0.9, 0.32, 0.9)
-    oval(g, 0x642036, 0, 0.485, 0, 0.614, 0.428, 0.493)
   } else if (i === 5) {
     oval(hat, gold, 0, 0.24, 0.36, 0.117, 0.139, 0.051)
     for (let a of [-1, 1]) {

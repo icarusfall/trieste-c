@@ -24,3 +24,11 @@ The new date supersedes the February 1912 premise. The [Joyce Museum in Trieste]
 Joyce, Svevo and Burton replace Nico, Berto and Lady Finch. Each conversation is a still illustrated dialogue page with choices. All lines and marginalia are original fiction. None is a historical quotation. The other street roles are animated as before. Use the journal’s New game command to see the opening exchange, or continue an earlier save.
 
 The portrait check in portraits.cjs opens all three conversations with keyboard input, exercises the optional replies and captures screenshots. The two-route driver also tests the optional replies on its second run.
+
+## Round four — three animated characters
+
+Five photographs supplied in references made it possible to adapt the three historical figures into 3D performers. They replace the stationary encounter tables. The source files stay local and the game contains only original geometry and animation code. The previous illustration for each character is retained inside the dialogue card.
+
+Each character follows a curved path with pauses. Travel distance sets the stride phase, and the character slows to face Mila when she approaches. The dialogue camera shows the moving character while conversation pauses travel. Existing objectives, controls, saves and both endings are preserved.
+
+Run node portraits.cjs with Playwright available to sample world positions, check the dialogue portraits and optional questions, and capture the street views and conversations. Both paths also ran through to the endings in rendered.cjs.

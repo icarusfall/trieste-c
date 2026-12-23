@@ -434,17 +434,17 @@
       height: 0.55em;
       accent-color: var(--red);
     }
-    dialog.engraving {
-      width:min(92vw,1090px); padding:clamp(30px,4vw,64px); font-size:clamp(16px,1.52vw,23px);
-      padding-left:min(35vw,415px); min-height:min(43vw,500px); max-height:94vh;
+    dialog.stage figure {
+      float: right;
+      margin: -0.32em 0 0.3em 0.78em;
+      width: clamp(54px, 6.5vw, 108px);
     }
-    .engraving::backdrop{background:#12242ce0}
-    .engraving figure{position:absolute;left:4%;top:7%;margin:0;width:31%;text-align:center}
-    .engraving figcaption{font:italic bold 1.1em Georgia;color:#87271d}
-    .engraving h2{border-bottom:4px double;padding-bottom:.35em;font-size:1.65em}
-    .engraving button{display:block;width:100%;text-align:left;font:600 .86em Georgia;letter-spacing:0;text-transform:none;margin:6px 0}
-    .engraving button:before{content:'➤';margin-right:.75em;color:#efbb69}
-    @media(max-width:680px){dialog.engraving{padding:26px}.engraving figure{position:static;float:left;width:30%;margin-right:12px}.engraving figcaption{display:none}.engraving button{clear:both}}
+    dialog.stage figcaption {
+      display: none;
+    }
+    dialog.stage button {
+      clear: both;
+    }
   </style>
   <main>
     <div id="title" hidden>
