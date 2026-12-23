@@ -6,3 +6,13 @@ Both JPEGs are reduced study copies from Library of Congress Photochrom Collecti
 * [09441.jpg • Traû, general view](https://www.loc.gov/pictures/item/2002710829/) — circa 1890–1900, photochrom. [Original scan](https://tile.loc.gov/storage-services/master/pnp/ppmsc/09400/09441u.tif). Study of atmospheric depth, ivory sky and dusty rose roofs.
 
 Rights for both: [Library of Congress collection advisory](https://www.loc.gov/rr/print/res/071_phot.html), no known restrictions on publication. No separate Creative Commons licence asserted. These are Adriatic regional references, not views of Trieste.
+
+## Portrait and street research, second pass
+
+The following files are unaltered downloads for study. The rights notes follow the linked collection records. No likeness, image texture or crop from these records is in the game.
+
+* [James Joyce, Alex Ehrenzweig, 1915](https://commons.wikimedia.org/wiki/File:James_Joyce_by_Alex_Ehrenzweig,_1915.jpg) — Yale, Beinecke Library, via Commons. Marked public domain due to age. The portrait is three years later than the story. The studio mount, dark matte surround and tiny gold lettering suggested the framing for conversations.
+* [Umberto Veruda, 1903, Italo Svevo and his sister Hortense](https://commons.wikimedia.org/wiki/File:Veruda-Svevo.jpg) — public domain, Commons Public Domain Mark 1.0. The contrast between dark tailoring, ivory fabrics and small strokes of vermilion informed the colour script.
+* [Isabel Burton, attributed to Chevelier, 1861](https://commons.wikimedia.org/wiki/File:Isabel_Burton-1861.jpg) — marked public domain on Commons. Study of mid-century jewellery and tonal framing. This is an earlier generation than the street scenes.
+* [Trieste, Canal Grande, 1910](https://commons.wikimedia.org/wiki/File:Trieste_1910,_Canal_Grande._-_Fortepan_95045.jpg) — FOTO:Fortepan, ID 95045, Magyar Földrajzi Múzeum / Diagyűjtemény. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), unchanged. Studied tied sailcloth, dense paired stays, the horizontal bands of masonry and short ripples breaking up reflections.
+

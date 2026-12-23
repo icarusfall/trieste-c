@@ -7,3 +7,12 @@
 * The journal holds a manual slot separate from the rolling autosave. Both are local to the browser and origin. Escape always opens the journal. Remapping supports single keys. Dialogue is always printed, optional captions cover street events.
 * Serve dist over HTTP, e.g. python -m http.server 8147 --directory dist. Run node test.cjs with Playwright resolvable via NODE_PATH for the accelerated regression test. The test server injects driver.js in memory only. It walks the collision grid through the same movement update, presses interaction keys, clicks dialogue choices and types the deposition. The fast test skips intermediate draws.
 Run node rendered.cjs to draw every simulation step on Windows Chromium with hardware acceleration, or node perf.cjs to sample the opening scene. Run one test at a time.
+
+## Round two — presentation and continuity
+
+* Keep the first release at round-1. Publish the new build as round-2. Existing browser saves remain readable. A new game is the way to see all the new correspondence.
+* Make Joyce the author of the request and the one who pawned the machine. Add original fictional correspondence to the notebook and use a copy of Isabel Burton’s writing as a hiding place for the lending card. The real portraits are archived for study only. No public figure is animated.
+* Period context for the fictional scenes includes [Museo Sveviano on Svevo and Joyce](https://www.museosveviano.it/hp-svevo-virtual-tour/in-citta/punto-3/svevo-e-joyce/) and [Isabel Burton, The Life of Captain Sir Richard F. Burton, volume II](https://www.gutenberg.org/files/54846/old/54846-h/54846-h.htm). The text players read in the envelopes is invented for this game.
+* Switch the camera to the person speaking. Numeric keys 1–3 select replies, and the buttons still accept mouse clicks. Keep north up when following Mila. Replace the old slicing plane with whole-building visibility and render the harbour on the west side of the map. The streetcar is ambient scenery that fades near the player.
+* Keep the original lightweight deployment. The new shop windows, placards, paper and particles use canvas, geometry and CSS. Shadows on architecture are cached. The sound is synthesized at runtime, with filtered noise for the wind and mechanical effects. The static site requires no third-party requests.
+* perf.cjs now measures three scenes using hardware WebGL2 and includes a local 50 Mbps keyboard response check. The three samples are independent of the accelerated playthrough and include no test driver code.
