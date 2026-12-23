@@ -16,3 +16,11 @@ Run node rendered.cjs to draw every simulation step on Windows Chromium with har
 * Switch the camera to the person speaking. Numeric keys 1–3 select replies, and the buttons still accept mouse clicks. Keep north up when following Mila. Replace the old slicing plane with whole-building visibility and render the harbour on the west side of the map. The streetcar is ambient scenery that fades near the player.
 * Keep the original lightweight deployment. The new shop windows, placards, paper and particles use canvas, geometry and CSS. Shadows on architecture are cached. The sound is synthesized at runtime, with filtered noise for the wind and mechanical effects. The static site requires no third-party requests.
 * perf.cjs now measures three scenes using hardware WebGL2 and includes a local 50 Mbps keyboard response check. The three samples are independent of the accelerated playthrough and include no test driver code.
+
+## Round three — 20 October 1904
+
+The new date supersedes the February 1912 premise. The [Joyce Museum in Trieste](https://museojoycetrieste.it/en/joyce-museum-eng/) places Joyce’s arrival on 20 October 1904. The game deliberately compresses his association with Svevo into that day. [San Marco](https://www.caffesanmarco.com/) dates its founding to 1914. Mila can ask Joyce why the café has opened ten years early. [Isabel Burton died in 1896](https://www.stmarymags.org.uk/tomb-of-sir-richard-burton), so she speaks from the margin of her book and has a grievance about her subscription.
+
+Joyce, Svevo and Burton replace Nico, Berto and Lady Finch. Each conversation is a still illustrated dialogue page with choices. All lines and marginalia are original fiction. None is a historical quotation. The other street roles are animated as before. Use the journal’s New game command to see the opening exchange, or continue an earlier save.
+
+The portrait check in portraits.cjs opens all three conversations with keyboard input, exercises the optional replies and captures screenshots. The two-route driver also tests the optional replies on its second run.

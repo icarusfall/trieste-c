@@ -38,7 +38,7 @@ window.play = async (route) => {
     }
     if (ended()) return log
     if (dlg.open) {
-      let i = { news: route, pawn: route, number: 1, finish: route }[state.id] || 0
+      let i = { start: route, news: route, pawn: route, owner: 1, number: 1, finish: route }[state.id] || 0
       dlg.querySelectorAll('button')[i].click()
       continue
     }

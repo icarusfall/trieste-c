@@ -380,7 +380,7 @@ function front(g, n, h) {
       b.font = 'bold 26px Georgia'
       b.fillText(['ADRIATICO', 'TEATRO VERDI', 'IL PICCOLO'][n % 3], 128, 291, 216)
       b.fillRect(30, 305, 196, 3)
-      b.fillText('MCMXII', 128, 346)
+      b.fillText('MCMIV', 128, 346)
     })
     print(g, ad, a * 6.96, 1.73, 3.41, 1.61, 2.41).rotation.y = (a * Math.PI) / 2
   }
@@ -646,7 +646,40 @@ export function stageSet(p, portrait) {
     b.visible = portrait || dz <= 5.45 || Math.abs(b.position.x - p.x) > 10.6
   }
 }
+// Locations for conversations presented as illustrated pages.
+function readingSpot(i,x,z) {
+  const root=group(scene,x,0,z)
+  contact(root)
+  cyl(root,ink,0,.12,0,.48,.13,.48)
+  cyl(root,wood,0,.62,0,.115,1.04,.115)
+  cyl(root,gold,0,1.03,0,.2,.08,.2)
+  cyl(root,wood,0,1.13,0,.78,.14,.78)
+  cyl(root,cream,0,1.21,0,.76,.035,.76)
+  if(i===1){
+    cyl(root,wood,-.25,1.26,0,.25,.036,.25)
+    cyl(root,cream,-.25,1.38,0,.15,.23,.15)
+    cyl(root,0x3e1b12,-.25,1.5,0,.132,.02,.132)
+    shape(root,cream,.29,1.256,.08,.41,.03,.59).rotation.y=-.24
+    rod(root,ink,[.14,1.31,0],[.52,1.31,.3],.024)
+  }else{
+    for(let j=0;j<3;j++){
+      let book=group(root,0,1.32+j*.19,0)
+      book.rotation.y=j%2?.18:-.2
+      shape(book,i===2?0x315953:0x58243a,0,0,0,.93,.18,.64)
+      shape(book,cream,0,0,.02,.86,.106,.68)
+    }
+    if(i===3)for(let a of [-1,1]){
+      const leaf=group(root,a*.235,1.87,0)
+      leaf.rotation.z=a*.24
+      shape(leaf,cream,0,0,0,.48,.07,.68)
+      for(let j=-2;j<=2;j++)shape(leaf,ink,0,.04,j*.1,.33,.012,.012)
+    }
+  }
+  sign(root,['','J. JOYCE','I. SVEVO','I. BURTON'][i],0,.905,.72,1.56,.36)
+  return {root,p:root.position,x,z}
+}
 export function person(i, x, z) {
+  if(i>=1 && i<=3)return readingSpot(i,x,z)
   let root = group(scene, x, 0, z),
     g = group(root),
     coat = [0x1d7280, wood, 0x68557e, 0x89304b, 0x345044, ink, 0x305589, red, 0xcc7023][i],

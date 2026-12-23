@@ -12,7 +12,7 @@ import {
   traffic,
   twilight,
 } from './world.js'
-import { cast, homes, book, letters } from './story.js'
+import { cast, homes, book, letters, plate } from './story.js'
 const $ = (s) => document.querySelector(s),
   dlg = $('dialog'),
   paper = $('#print'),
@@ -210,7 +210,7 @@ function hud() {
     .join('')
   if (state.id === 'type') return
   $('#goal').innerHTML =
-    '<small>TRIESTE &nbsp; ✦ &nbsp; FEBRUARY 1912</small><h2>' +
+    '<small>TRIESTE &nbsp; ✦ &nbsp; 20 OCTOBER 1904</small><h2>' +
     text()[1] +
     '</h2><div class=name>' +
     (scraps.length
@@ -224,7 +224,9 @@ function modal(who, title, line, options) {
   $('#title').hidden = true
   dlg.className = cast.includes(who) ? 'stage' : who.includes('Fin') ? 'fin' : ''
   dlg.dataset.actor = cast.indexOf(who)
-  if (cast.includes(who))
+  const engraved = [1,2,3].includes(Number(dlg.dataset.actor))
+  if (engraved) dlg.className = 'engraving'
+  if (cast.includes(who) && !engraved)
     for (let j = 0; j < 7; j++)
       setTimeout(
         () =>
@@ -238,6 +240,7 @@ function modal(who, title, line, options) {
       )
   held = {}
   dlg.innerHTML = '<small>' + who + '</small><h2>' + title + '</h2><p>' + line + '</p>'
+  if (engraved) dlg.insertAdjacentHTML('afterbegin', plate(Number(dlg.dataset.actor)))
   for (let [s, fn] of options) {
     if (!fn) {
       const h = document.createElement('small')
@@ -274,7 +277,8 @@ function correspondence(name, next = journal) {
 function choose(id, word) {
   const note = {
     again: 'joyce',
-    owner: 'burton',
+    owner: id === 'ledger' ? 'burton' : null,
+    ghost: 'burton',
     ledger: 'svevo',
     books: 'burton',
     hats: 'svevo',
@@ -355,7 +359,7 @@ function rumor() {
       ? 'Pina → Lina · '
       : state.gossip === 2
         ? 'Lina → Kraus · '
-        : 'Kraus → Berto · ') +
+        : 'Kraus → Svevo · ') +
     (state.lie
       ? [
           '',
@@ -441,7 +445,7 @@ function typeset() {
   let full = lines.join(' '),
     i = state.index
   paper.innerHTML =
-    '<section><small>II &nbsp; / &nbsp; THE DEPOSITION &nbsp; ✦ &nbsp; TRIESTE 1912</small><br>Type the sentence, including spaces. Errors cost a letter.<h1>' +
+    '<section><small>II &nbsp; / &nbsp; THE DEPOSITION &nbsp; ✦ &nbsp; TRIESTE 1904</small><br>Type the sentence, including spaces. Errors cost a letter.<h1>' +
     full.slice(0, i) +
     '<strong>' +
     full.slice(i, i + 1).replace(' ', '␣') +
@@ -481,12 +485,12 @@ function interact() {
             '',
             'I’m writing a novel in instalments. The furniture went first.',
             'A double entry is when the landlord comes back.',
-            'I once mapped the interior of a very large pocket.',
+            'Kindly keep your thumb off the footnotes. It’s rather crowded in here.',
             'Interest is the only thing I take in literature.',
             'No loitering. Unless you have a chair.',
             'Never spit east in February.',
             'Evening edition! Tomorrow’s mistakes today!',
-            'I knead for a living. So does Nico.',
+            'I knead for a living. So does Joyce.',
           ][i],
       [['Continue', () => {}]],
     )
@@ -508,7 +512,7 @@ onkeydown = (e) => {
     return
   }
   if (dlg.open) {
-    if (['stage', 'letter'].includes(dlg.className) && ['1', '2', '3'].includes(k))
+    if (['stage', 'letter', 'engraving'].includes(dlg.className) && ['1', '2', '3'].includes(k))
       dlg.querySelectorAll('button')[Number(k) - 1]?.click()
     return
   }
@@ -604,6 +608,7 @@ function frame(now) {
   waterfront.material.uniforms.clock.value = t
   people.forEach(({ root, g, hat, head, arms, legs, scarf, p: v, x, z, eyes, extras, mouth }, i) => {
     root.visible = (speaker < 0 || speaker === i) && (!i || p.distanceTo(v) < 40)
+    if (!g) return
     const close = i === speaker
     let a = t * (0.65 + i * 0.115) + i,
       walk = i ? Math.cos(a * 0.53) : walking ? 1 : 0

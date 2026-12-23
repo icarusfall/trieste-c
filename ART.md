@@ -18,3 +18,9 @@ Act III begins with a different value structure. The street loses its cream fill
 ### In-game views
 
 [Morning at the café](screenshots/new.jpg) · [The quay](screenshots/dock.jpg) · [A folded note](screenshots/note.jpg) · [Customs at dusk](screenshots/court.jpg) · [The return](screenshots/dusk.jpg)
+
+## Third pass — the illustrated cast
+
+The three historical speakers have still, hand-coded vector plates with a common ochre disc and fine diagonal hatching. Joyce’s hat and wire rims cut across a green ground. Svevo has a dark beard, a red tie and a brick-coloured surround. Burton’s profile, pendant and violet background distinguish the voice in the margin. A coffee cup, ledgers and an open volume mark the encounters on the street.
+
+[James Joyce](screenshots/Joyce.jpg) · [Italo Svevo](screenshots/Svevo.jpg) · [Isabel Burton](screenshots/Burton.jpg)
