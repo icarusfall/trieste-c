@@ -662,6 +662,75 @@ function trimLine(parent, color, points, radius) {
 function ring(parent, color, x, y, z, r, w) {
   return shape(parent, color, x, y, z, 1, 1, 1, new T.TorusGeometry(r, w, 8, 32))
 }
+// Svevo's last cigarette. The paper follows his lip, but the smoke drifts
+// in world space so it trails behind him when he turns or changes direction.
+function cigarette(head, root) {
+  const stem = group(head, 0.047, -0.265, 0.383)
+  stem.rotation.order = 'YXZ'
+  stem.rotation.y = 0.91
+  const roll = (color, z, length, radius) => {
+    const mesh = cyl(stem, color, 0, 0, z, radius, length, radius)
+    mesh.rotation.x = Math.PI / 2
+    return mesh
+  }
+  roll(0xfff4d7, 0.26, 0.53, 0.032)
+  roll(0x85412b, 0.523, 0.028, 0.033)
+  const ember = roll(0xff4b14, 0.552, 0.045, 0.033)
+  ember.material = new T.MeshBasicMaterial({ color: 0xff501c })
+  roll(0x777272, 0.59, 0.04, 0.031)
+  roll(0xc9bbb0, 0.61, 0.013, 0.029)
+  const light = new T.Sprite(new T.SpriteMaterial({
+    map: glow, blending: T.AdditiveBlending, depthWrite: false,
+  }))
+  stem.scale.z = 0.8
+  stem.add(light)
+  light.position.z = 0.552
+  const mist = brush(64, 64, (c) => {
+    const gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+    gradient.addColorStop(0, '#fffcf5')
+    gradient.addColorStop(.39, '#e4edfbaf')
+    gradient.addColorStop(1, '#ccd8f000')
+    c.fillStyle = gradient
+    c.fillRect(0, 0, 64, 64)
+  })
+  const plume = group(root)
+  const trail = Array.from({ length: 36 }, (_, j) => {
+    const age = j / 35
+    const puff = new T.Sprite(new T.SpriteMaterial({
+      map: mist, transparent: true, depthWrite: false, opacity: .48 * (1 - age) ** 1.5,
+    }))
+    puff.scale.setScalar(.074 + .235 * age)
+    plume.add(puff)
+    return { puff, point: new T.Vector3(), age }
+  })
+  const source = new T.Vector3()
+  let last = -Infinity, wasClose
+  return (now, gust, close) => {
+    if (!root.visible) return
+    const draw = Math.max(0, Math.sin(now * 1.57)) ** 6
+    stem.rotation.x = .21 - .12 * draw + (close ? .055 * Math.sin(now * 14) : 0)
+    ember.material.color.setRGB(1, .06 + .53 * draw, .009)
+    light.scale.setScalar(.14 + .15 * draw)
+    light.material.opacity = .4 + .4 * draw
+    ember.getWorldPosition(source)
+    const reset = now - last > .22 || wasClose !== close
+    const follow = 1 - Math.exp(-34 * (now - last))
+    last = now
+    wasClose = close
+    let upstream = source
+    for (const { puff, point, age } of trail) {
+      if (reset || !age) point.copy(source)
+      else point.lerp(upstream, follow)
+      upstream = point
+      const curl = Math.sin(age * 11 - now * 2.9) + .4 * Math.sin(age * 17 - now * 4.2)
+      puff.position.copy(point).sub(root.position)
+      puff.position.x += age * (.27 + gust * 1.52) + .15 * Math.sqrt(age) * curl
+      puff.position.y += .019 + age * (1.25 - .52 * gust)
+      puff.position.z += age * .075 * Math.cos(age * 8 - now * 3)
+    }
+  }
+}
+
 function writer(i, x, z) {
   const joy = i === 1,
     sve = i === 2,
@@ -1086,6 +1155,7 @@ function promenade(i, rig, x, z) {
   const joy = i === 1,
     sve = i === 2,
     isa = i === 3
+  const smoke = sve ? cigarette(head, root) : null
   const period = joy ? 12 : sve ? 16 : 14,
     span = joy ? 2.51 : sve ? 2.85 : 2.32
   const tau = Math.PI * 2
@@ -1140,6 +1210,7 @@ function promenade(i, rig, x, z) {
       brows[j].rotation.z = (j ? 1 : -1) * ((sve ? -0.17 : 0.18) + 0.145 * pose)
     brows[1].position.y = 0.16 + pose * 0.046
     mouth.scale.y = close ? 0.036 + 0.037 * Math.abs(Math.sin(now * 14) * Math.cos(now * 2)) : 0.018
+    smoke?.(now, gust, close)
     hat.position.y = (joy ? 0.281 : sve ? 0.33 : 0.323) + gust * (joy ? 0.092 : sve ? 0.026 : 0.009)
     hat.rotation.z = (joy ? -0.15 : sve ? 0.096 : 0) - gust * (joy ? 0.177 : 0.07)
     hat.rotation.x = joy ? 0.097 : sve ? 0.038 : 0

@@ -484,7 +484,7 @@ function interact() {
         : [
             '',
             'I’m writing a novel in instalments. The furniture went first.',
-            'A double entry is when the landlord comes back.',
+            'I’ve just had my last cigarette. This one is a footnote.',
             'Kindly keep your thumb off the footnotes. It’s rather crowded in here.',
             'Interest is the only thing I take in literature.',
             'No loitering. Unless you have a chair.',
